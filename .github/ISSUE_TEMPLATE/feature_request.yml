@@ -1,0 +1,22 @@
+name: Feature request
+description: A new check, vendor or output
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The tracking mistake or need
+      description: What goes wrong today, and what it costs (lost conversions, wasted spend, compliance risk).
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What signalflag should do
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example request URLs or page
+      description: For a new vendor, real request URLs (with IDs replaced) help most.
