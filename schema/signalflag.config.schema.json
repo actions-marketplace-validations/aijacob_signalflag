@@ -1,0 +1,142 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/aijacob/signalflag/main/schema/signalflag.config.schema.json",
+  "title": "signalflag config",
+  "description": "Configuration for signalflag, read from signalflag.config.json. CLI flags override these values.",
+  "type": "object",
+  "additionalProperties": false,
+  "definitions": {
+    "vendor": {
+      "type": "string",
+      "enum": ["meta", "ga4", "gtm", "google-ads", "tiktok", "linkedin", "snap", "x", "clarity", "hotjar", "yandex"]
+    },
+    "mode": { "type": "string", "enum": ["first", "all", "off"] },
+    "severityOrOff": { "type": "string", "enum": ["error", "warning", "info", "off"] }
+  },
+  "properties": {
+    "$schema": { "type": "string" },
+    "urls": {
+      "description": "Pages to audit when no URL is given on the command line.",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "sitemap": {
+      "description": "Sitemap or sitemap index URL. Pages are added up to maxPages.",
+      "type": ["string", "null"]
+    },
+    "maxPages": {
+      "description": "Maximum number of pages to audit.",
+      "type": "integer",
+      "minimum": 1,
+      "default": 25
+    },
+    "expect": {
+      "description": "Tags that must fire. A string 'vendor:id' or an object.",
+      "type": "array",
+      "items": {
+        "oneOf": [
+          { "type": "string", "pattern": "^(meta|ga4|gtm|google-ads|tiktok|linkedin|snap|x|clarity|hotjar|yandex)(:.+)?$" },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "vendor": { "$ref": "#/definitions/vendor" },
+              "tag": { "$ref": "#/definitions/vendor" },
+              "id": { "type": ["string", "number"], "description": "Pixel, measurement or container ID. Omit to accept any ID." },
+              "pages": {
+                "description": "Page patterns (path or full URL, * matches anything). Default: all pages.",
+                "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "failOn": {
+      "description": "Lowest severity that makes the run exit with code 1.",
+      "type": "string",
+      "enum": ["error", "warning", "info", "none"],
+      "default": "error"
+    },
+    "rules": {
+      "description": "Per-rule severity override, or off. Keys are rule ids such as consent/no-cmp.",
+      "type": "object",
+      "additionalProperties": { "$ref": "#/definitions/severityOrOff" }
+    },
+    "consent": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "flows": {
+          "description": "Run the accept and reject flows on the first page with a banner, on all such pages, or not at all.",
+          "$ref": "#/definitions/mode",
+          "default": "first"
+        }
+      }
+    },
+    "attribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "check": {
+          "description": "Land with test UTMs and click IDs on the first page, all pages, or none.",
+          "$ref": "#/definitions/mode",
+          "default": "first"
+        }
+      }
+    },
+    "simulate": {
+      "description": "Settings for --simulate. Simulation still needs the --simulate flag and a domain confirmation.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "respond": {
+          "description": "abort: intercepted submissions fail. success: they get a fake 200 JSON response so success handlers run. Neither reaches your server.",
+          "type": "string",
+          "enum": ["abort", "success"],
+          "default": "abort"
+        },
+        "pages": { "description": "Page patterns to simulate on.", "type": "array", "items": { "type": "string" } },
+        "maxTargets": { "description": "Maximum forms, links and CTAs exercised per page.", "type": "integer", "minimum": 1, "default": 6 }
+      }
+    },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "capi": {
+          "description": "Set true if you send Meta Conversions API events. Missing event_id then becomes an error.",
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "events": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "requireValue": {
+          "description": "Event names that must carry value and currency.",
+          "type": "array",
+          "items": { "type": "string" },
+          "default": ["Purchase", "purchase", "CompletePayment", "PlaceAnOrder"]
+        }
+      }
+    },
+    "crawl": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "delayMs": { "description": "Pause between page loads.", "type": "number", "minimum": 0, "default": 1000 },
+        "waitMs": { "description": "Wait after load for late pixels.", "type": "number", "minimum": 0, "default": 2500 },
+        "timeoutMs": { "description": "Navigation timeout.", "type": "number", "minimum": 0, "default": 30000 },
+        "userAgent": { "description": "Replace the user agent. The default names signalflag.", "type": ["string", "null"] }
+      }
+    },
+    "baseline": {
+      "description": "Path of the baseline file used by snapshot and diff.",
+      "type": "string",
+      "default": "signalflag.baseline.json"
+    }
+  }
+}
