@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (${{ matrix.os }}, node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run lint
+      - run: npm test
+
+  action:
+    name: action smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Serve fixtures
+        run: node scripts/serve-fixtures.js 4321 &
+      - name: Run the Action on a local page
+        id: sf
+        uses: ./
+        with:
+          urls: http://localhost:4321/nothing.html
+          attribution: off
+          fail-on: error
+          upload-report: 'true'
+          report-name: signalflag-smoke
+      - name: Check outputs
+        shell: bash
+        run: |
+          test "${{ steps.sf.outputs.exit-code }}" = "0"
+          test "${{ steps.sf.outputs.errors }}" = "0"
