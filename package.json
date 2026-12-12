@@ -1,0 +1,57 @@
+{
+  "name": "signalflag",
+  "version": "0.1.0",
+  "description": "Audit marketing tracking on live websites: pixels, duplicates, consent, redirects, UTMs and conversion events.",
+  "keywords": [
+    "meta-pixel",
+    "ga4",
+    "google-tag-manager",
+    "tiktok-pixel",
+    "tracking",
+    "consent-mode",
+    "utm",
+    "marketing",
+    "playwright",
+    "audit",
+    "github-action"
+  ],
+  "homepage": "https://github.com/aijacob/signalflag#readme",
+  "bugs": {
+    "url": "https://github.com/aijacob/signalflag/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aijacob/signalflag.git"
+  },
+  "license": "MIT",
+  "author": "Athul Iyju Jacob <aijacob@oldport.ae>",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "signalflag": "bin/signalflag.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "schema",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node scripts/run-tests.js",
+    "test:unit": "node scripts/run-tests.js --unit",
+    "lint": "node scripts/check-docs.js",
+    "browsers": "playwright install chromium"
+  },
+  "dependencies": {
+    "playwright": "^1.63.0"
+  }
+}
