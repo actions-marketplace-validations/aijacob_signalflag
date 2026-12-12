@@ -1,0 +1,26 @@
+{
+  "name": "signalflag",
+  "owner": {
+    "name": "Athul Iyju Jacob",
+    "email": "aijacob@oldport.ae"
+  },
+  "metadata": {
+    "description": "signalflag: know your pixels fire before you spend on ads.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "signalflag",
+      "source": "./",
+      "description": "Audit marketing tracking on live websites: missing and duplicate pixels, consent, redirects that drop click IDs, UTMs and conversion events.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Athul Iyju Jacob",
+        "email": "aijacob@oldport.ae"
+      },
+      "homepage": "https://github.com/aijacob/signalflag",
+      "license": "MIT",
+      "category": "marketing"
+    }
+  ]
+}

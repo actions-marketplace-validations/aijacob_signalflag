@@ -1,0 +1,13 @@
+{
+  "name": "signalflag",
+  "version": "0.1.0",
+  "description": "Audit marketing tracking on live websites: missing and duplicate pixels, consent, redirects that drop click IDs, UTMs and conversion events.",
+  "author": {
+    "name": "Athul Iyju Jacob",
+    "email": "aijacob@oldport.ae"
+  },
+  "homepage": "https://github.com/aijacob/signalflag",
+  "repository": "https://github.com/aijacob/signalflag",
+  "license": "MIT",
+  "keywords": ["meta-pixel", "ga4", "gtm", "tracking", "consent", "utm", "marketing"]
+}
