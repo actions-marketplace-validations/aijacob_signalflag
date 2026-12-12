@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Form fixture</title>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-FORM"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date()); gtag("config","G-FORM");</script>
+<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js"); fbq("init","7777777777");fbq("track","PageView");</script>
+</head><body><h1>Contact us</h1>
+<form id="lead" action="/api/lead" method="post">
+<input name="name" required placeholder="Name"><input name="email" type="email" required placeholder="Email">
+<input name="phone" type="tel" placeholder="Phone"><textarea name="message"></textarea>
+<input type="hidden" name="source" value="site">
+<button type="submit">Send</button></form>
+<script>
+document.getElementById('lead').addEventListener('submit',function(e){e.preventDefault();
+fbq("track","Lead",{content_name:"contact"},{eventID:"lead-"+Date.now()});
+gtag("event","generate_lead",{form_id:"lead"});
+fetch('/api/lead',{method:'POST',body:new FormData(this)}).then(function(){window.dataLayer.push({event:'lead_success'});});});
+</script>
+<form id="newsletter" action="/subscribe" method="get"><input name="email" type="email" required placeholder="Your email"><button>Subscribe</button></form>
+<p><a id="wa" href="https://wa.me/971500000000" target="_blank" onclick="fbq('track','Contact')">Chat on WhatsApp</a></p>
+<p><a href="tel:+971500000000">Call us</a></p>
+<p><a href="/demo">Book a demo</a></p>
+<form role="search" action="/search"><input name="q" type="search"><button>Search</button></form>
+</body></html>

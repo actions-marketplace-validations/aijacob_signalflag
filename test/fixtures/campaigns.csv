@@ -1,0 +1,8 @@
+campaign,url
+Spring Meta,https://example.com/?utm_source=facebook&utm_medium=paid_social&utm_campaign=spring_sale
+Spring Meta IG,https://example.com/?utm_source=Facebook&utm_medium=paid-social&utm_campaign=spring_sale
+Spring short,https://example.com/?utm_source=fb&utm_medium=paid_social&utm_campaign=spring%20sale
+No medium,https://example.com/landing?utm_source=google&utm_campaign=brand
+Copied click,https://example.com/?utm_source=google&utm_medium=cpc&utm_campaign=brand&gclid=abc123
+Clean,https://example.com/?utm_source=tiktok&utm_medium=paid_social&utm_campaign=launch
+Broken,not a url

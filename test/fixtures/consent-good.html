@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Good consent fixture</title>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date()); gtag("consent","default",{ad_storage:"denied",analytics_storage:"denied",ad_user_data:"denied",ad_personalization:"denied"});</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-GOOD"></script>
+<script>
+var choice=(document.cookie.match(/ot=(yes|no)/)||[])[1];
+function grant(){gtag("consent","update",{ad_storage:"granted",analytics_storage:"granted",ad_user_data:"granted",ad_personalization:"granted"});
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js"); fbq("init","5555555555");fbq("track","PageView");}
+if(choice==="yes")grant();
+gtag("config","G-GOOD");
+window.OneTrust={};
+</script>
+<style>#onetrust-banner-sdk{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:2px solid #333;padding:16px}</style>
+</head><body><h1>Consent respected</h1>
+<div id="onetrust-banner-sdk" style="display:none"><p>Cookies help us improve.</p>
+<button id="onetrust-reject-all-handler">Reject all</button>
+<button id="onetrust-accept-btn-handler">Accept all</button></div>
+<script>
+var b=document.getElementById('onetrust-banner-sdk');
+if(!choice)b.style.display='block';
+document.getElementById('onetrust-accept-btn-handler').onclick=function(){document.cookie='ot=yes;path=/';b.style.display='none';grant();};
+document.getElementById('onetrust-reject-all-handler').onclick=function(){document.cookie='ot=no;path=/';b.style.display='none';gtag("consent","update",{ad_storage:"denied",analytics_storage:"denied"});};
+</script>
+</body></html>
