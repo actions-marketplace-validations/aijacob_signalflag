@@ -98,7 +98,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: aijacob/signalflag@v0
+      - uses: aijacob/signalflag@v0.1.0
         with:
           urls: https://preview-${{ github.event.number }}.example.com/
           expect: |
