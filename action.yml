@@ -1,0 +1,160 @@
+name: signalflag tracking audit
+description: Audit Meta, Google, TikTok and other tracking on a URL, fail on regressions, and upload an HTML report.
+author: Athul Iyju Jacob <aijacob@oldport.ae>
+branding:
+  icon: flag
+  color: orange
+
+inputs:
+  urls:
+    description: Pages to audit, separated by spaces or new lines (for example a preview deployment URL).
+    required: false
+    default: ''
+  list:
+    description: File with one URL per line.
+    required: false
+    default: ''
+  sitemap:
+    description: Sitemap URL to read pages from.
+    required: false
+    default: ''
+  max-pages:
+    description: Maximum pages to audit.
+    required: false
+    default: '25'
+  expect:
+    description: Expected tags, one per line or space separated, as vendor:id (for example meta:1234567890).
+    required: false
+    default: ''
+  config:
+    description: Path to signalflag.config.json.
+    required: false
+    default: ''
+  fail-on:
+    description: Lowest severity that fails the step (error, warning, info, none).
+    required: false
+    default: error
+  consent:
+    description: Accept and reject flows (first, all, off).
+    required: false
+    default: first
+  attribution:
+    description: Redirect check with test UTMs and click IDs (first, all, off).
+    required: false
+    default: first
+  baseline:
+    description: Baseline file. When it exists, the step also runs signalflag diff and fails on disappeared tags or events.
+    required: false
+    default: signalflag.baseline.json
+  diff-only:
+    description: When true and the baseline exists, fail only on regressions against the baseline, not on audit findings.
+    required: false
+    default: 'false'
+  simulate:
+    description: Exercise forms, WhatsApp and phone links and CTAs. Requires confirm-domain.
+    required: false
+    default: 'false'
+  confirm-domain:
+    description: Domain confirmed for simulate. Simulation only runs on this domain.
+    required: false
+    default: ''
+  wait:
+    description: Milliseconds to wait after load for late pixels.
+    required: false
+    default: '2500'
+  delay:
+    description: Milliseconds between page loads.
+    required: false
+    default: '1000'
+  sarif:
+    description: Upload findings to GitHub code scanning (needs security-events write permission).
+    required: false
+    default: 'false'
+  comment:
+    description: Post the result as a pull request comment that is updated in place (needs pull-requests write permission).
+    required: false
+    default: 'false'
+  upload-report:
+    description: Upload the HTML, JSON and Markdown reports as a workflow artifact.
+    required: false
+    default: 'true'
+  report-name:
+    description: Artifact name.
+    required: false
+    default: signalflag-report
+  working-directory:
+    description: Directory that holds signalflag.config.json and the baseline.
+    required: false
+    default: '.'
+  github-token:
+    description: Token for the pull request comment.
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  exit-code:
+    description: 0 clean, 1 findings at or above fail-on, 2 tool error.
+    value: ${{ steps.run.outputs.exit-code }}
+  errors:
+    description: Number of error findings.
+    value: ${{ steps.run.outputs.errors }}
+  warnings:
+    description: Number of warning findings.
+    value: ${{ steps.run.outputs.warnings }}
+  report-dir:
+    description: Folder with report.html, report.json, report.md and report.sarif.
+    value: ${{ steps.run.outputs.report-dir }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+
+    - name: Install signalflag and Chromium
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        npm ci --omit=dev --no-audit --no-fund
+        npx playwright install --with-deps chromium
+
+    - name: Run signalflag
+      id: run
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        SF_URLS: ${{ inputs.urls }}
+        SF_LIST: ${{ inputs.list }}
+        SF_SITEMAP: ${{ inputs.sitemap }}
+        SF_MAX_PAGES: ${{ inputs.max-pages }}
+        SF_EXPECT: ${{ inputs.expect }}
+        SF_CONFIG: ${{ inputs.config }}
+        SF_FAIL_ON: ${{ inputs.fail-on }}
+        SF_CONSENT: ${{ inputs.consent }}
+        SF_ATTRIBUTION: ${{ inputs.attribution }}
+        SF_BASELINE: ${{ inputs.baseline }}
+        SF_DIFF_ONLY: ${{ inputs.diff-only }}
+        SF_SIMULATE: ${{ inputs.simulate }}
+        SF_CONFIRM_DOMAIN: ${{ inputs.confirm-domain }}
+        SF_WAIT: ${{ inputs.wait }}
+        SF_DELAY: ${{ inputs.delay }}
+        SF_COMMENT: ${{ inputs.comment }}
+        SF_TOKEN: ${{ inputs.github-token }}
+        SF_ACTION_PATH: ${{ github.action_path }}
+      run: node "${{ github.action_path }}/action/run.js"
+
+    - name: Upload report
+      if: always() && inputs.upload-report == 'true' && steps.run.outputs.report-dir != ''
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs.report-name }}
+        path: ${{ steps.run.outputs.report-dir }}
+        if-no-files-found: ignore
+
+    - name: Upload SARIF
+      if: always() && inputs.sarif == 'true' && steps.run.outputs.sarif-file != ''
+      uses: github/codeql-action/upload-sarif@v3
+      with:
+        sarif_file: ${{ steps.run.outputs.sarif-file }}
+        category: signalflag
